@@ -11,7 +11,7 @@
 #include <sys/time.h>
 #include <time.h>
 
-// å¼•å…¥æ‰€æœ‰å¤©æ°”å›¾ç‰‡èµ„æº
+// ÒıÈëËùÓĞÌìÆøÍ¼Æ¬×ÊÔ´
 extern const lv_img_dsc_t _weather_sunny_RGB565A8_118x105;
 extern const lv_img_dsc_t _weather_cloudy_RGB565A8_118x105;
 extern const lv_img_dsc_t _weather_overcast_RGB565A8_118x105;
@@ -34,44 +34,44 @@ extern const lv_img_dsc_t _weather_foggy_RGB565A8_118x105;
 extern const lv_img_dsc_t _weather_haze_RGB565A8_118x105;
 extern const lv_img_dsc_t _weather_sandstorm_RGB565A8_118x105;
 
-// å¼•å…¥å® ç‰©è¡¨æƒ…å›¾ç‰‡èµ„æº
+// ÒıÈë³èÎï±íÇéÍ¼Æ¬×ÊÔ´
 extern const lv_img_dsc_t _happy_ox_RGB565A8_100x100;
 extern const lv_img_dsc_t _perplexed_ox_RGB565A8_100x100;
 
-// WiFi çŠ¶æ€ç¼“å­˜
+// WiFi ×´Ì¬»º´æ
 static bool wifi_connected = false;
 static char wifi_ip_str[32] = {0};
 static bool wifi_status_changed = false;
 
-// è“ç‰™çŠ¶æ€ç¼“å­˜
+// À¶ÑÀ×´Ì¬»º´æ
 static bool ble_connected = false;
 static char ble_mac_str[32] = {0};
 static bool ble_status_changed = false;
 
-// ç©ºè°ƒçŠ¶æ€å˜åŒ–æ ‡å¿—
+// ¿Õµ÷×´Ì¬±ä»¯±êÖ¾
 static bool ac_status_changed = false;
-// ç¯å…‰çŠ¶æ€å˜åŒ–æ ‡å¿—
+// µÆ¹â×´Ì¬±ä»¯±êÖ¾
 static bool light_status_changed = false;
-// é£æ‰‡çŠ¶æ€å˜åŒ–æ ‡å¿—
+// ·çÉÈ×´Ì¬±ä»¯±êÖ¾
 static bool fan_status_changed = false;
-// çª—å¸˜çŠ¶æ€å˜åŒ–æ ‡å¿—
+// ´°Á±×´Ì¬±ä»¯±êÖ¾
 static bool curtain_status_changed = false;
 
-// æç¤ºä¿¡æ¯ç¼“å­˜
+// ÌáÊ¾ĞÅÏ¢»º´æ
 static char pending_hint[64] = {0};
 static bool hint_pending = false;
 
-// å® ç‰©è¡¨æƒ…ç›¸å…³å˜é‡
+// ³èÎï±íÇéÏà¹Ø±äÁ¿
 static lv_ui *guider_ui_p = NULL;
 static int pet_emotion_index = 0;
 static const lv_img_dsc_t *pet_emotions[] = {&_happy_ox_RGB565A8_100x100,
                                              &_perplexed_ox_RGB565A8_100x100};
 static int pet_emotion_count = sizeof(pet_emotions) / sizeof(pet_emotions[0]);
 
-// ========== è®¾å¤‡çŠ¶æ€å˜é‡ï¼ˆå…¨å±€ï¼Œä¾›å¤–éƒ¨è®¿é—®ï¼‰ ==========
+// ========== Éè±¸×´Ì¬±äÁ¿£¨È«¾Ö£¬¹©Íâ²¿·ÃÎÊ£© ==========
 int ac_temperature = 26;
-int ac_mode = 0;  // 0:åˆ¶å†· 1:åˆ¶çƒ­ 2:é€é£ 3:é™¤æ¹¿
-int ac_speed = 1; // 0:ä½ 1:ä¸­ 2:é«˜ 3:è‡ªåŠ¨
+int ac_mode = 0;  // 0:ÖÆÀä 1:ÖÆÈÈ 2:ËÍ·ç 3:³ıÊª
+int ac_speed = 1; // 0:µÍ 1:ÖĞ 2:¸ß 3:×Ô¶¯
 bool ac_power = false;
 
 bool light_kitchen = false;
@@ -86,14 +86,14 @@ bool fan_power = false;
 int fan_speed = 1;
 int fan_mode = 0;
 
-// ========== å‰å‘å£°æ˜ ==========
+// ========== Ç°ÏòÉùÃ÷ ==========
 static void ac_show_hint(const char *text);
 
 /* =======================================================
- * æ ¹æ®å¤©æ°”codeè·å–å¯¹åº”çš„å›¾ç‰‡èµ„æº
- * å¿ƒçŸ¥å¤©æ°”APIä»£ç å¯¹ç…§è¡¨ï¼š
- * 0-3: æ™´/å¤šäº‘, 4-9: é˜´/é›¨, 10-20: å¤§é›¨/æš´é›¨,
- * 21-25: é›ª, 26-29: æ²™å°˜, 30-31: å¤§é£, 32-36: å°é£
+ * ¸ù¾İÌìÆøcode»ñÈ¡¶ÔÓ¦µÄÍ¼Æ¬×ÊÔ´
+ * ĞÄÖªÌìÆøAPI´úÂë¶ÔÕÕ±í£º
+ * 0-3: Çç/¶àÔÆ, 4-9: Òõ/Óê, 10-20: ´óÓê/±©Óê,
+ * 21-25: Ñ©, 26-29: É³³¾, 30-31: ´ó·ç, 32-36: Ì¨·ç
  * ======================================================= */
 static const lv_img_dsc_t *get_weather_image_by_code(int code) {
   switch (code) {
@@ -152,13 +152,13 @@ static const lv_img_dsc_t *get_weather_image_by_code(int code) {
   case 36:
     return &_weather_sandstorm_RGB565A8_118x105;
   default:
-    // æ ¹æ®æ–‡å­—æè¿°åˆ¤æ–­
+    // ¸ù¾İÎÄ×ÖÃèÊöÅĞ¶Ï
     return NULL;
   }
 }
 
 /* =======================================================
- * 1. çœŸå®æ—¶é—´åŒæ­¥å®šæ—¶å™¨å›è°ƒ (æ¯ç§’æ‰§è¡Œä¸€æ¬¡)
+ * 1. ÕæÊµÊ±¼äÍ¬²½¶¨Ê±Æ÷»Øµ÷ (Ã¿ÃëÖ´ĞĞÒ»´Î)
  * ======================================================= */
 static void sync_time_timer_cb(lv_timer_t *timer) {
   time_t now;
@@ -166,30 +166,30 @@ static void sync_time_timer_cb(lv_timer_t *timer) {
   time(&now);
   localtime_r(&now, &timeinfo);
 
-  // åˆ¤æ–­ SNTP æ˜¯å¦å·²ç»è·å–åˆ°äº†çœŸå®æ—¶é—´ï¼ˆå¹´ä»½å¤§äº 2020ï¼‰
+  // ÅĞ¶Ï SNTP ÊÇ·ñÒÑ¾­»ñÈ¡µ½ÁËÕæÊµÊ±¼ä£¨Äê·İ´óÓÚ 2020£©
   if (timeinfo.tm_year > (2020 - 1900)) {
-    // åŠ¨æ€æ›´æ–°æ—¥æœŸæ ‡ç­¾
+    // ¶¯Ì¬¸üĞÂÈÕÆÚ±êÇ©
     if (guider_ui.screen_datetext) {
       lv_label_set_text_fmt(guider_ui.screen_datetext, "%04d/%02d/%02d",
                             timeinfo.tm_year + 1900, timeinfo.tm_mon + 1,
                             timeinfo.tm_mday);
     }
 
-    // åŠ¨æ€æ›´æ–°æ˜ŸæœŸæ ‡ç­¾
+    // ¶¯Ì¬¸üĞÂĞÇÆÚ±êÇ©
     if (guider_ui.screen_week) {
       const char *week_days[] = {"Sun", "Mon", "Tue", "Wed",
                                  "Thu", "Fri", "Sat"};
       lv_label_set_text(guider_ui.screen_week, week_days[timeinfo.tm_wday]);
     }
 
-    // ç›´æ¥æ›´æ–°æ•°å­—æ—¶é’Ÿæ˜¾ç¤º
+    // Ö±½Ó¸üĞÂÊı×ÖÊ±ÖÓÏÔÊ¾
     if (guider_ui.screen_digital_clock) {
       lv_label_set_text_fmt(guider_ui.screen_digital_clock, "%02d:%02d",
                             timeinfo.tm_hour, timeinfo.tm_min);
     }
   }
 
-  // æ£€æŸ¥ WiFi çŠ¶æ€å˜åŒ–å¹¶æ›´æ–° UI
+  // ¼ì²é WiFi ×´Ì¬±ä»¯²¢¸üĞÂ UI
   if (wifi_status_changed) {
     wifi_status_changed = false;
     if (guider_ui.screen_wifi) {
@@ -210,7 +210,7 @@ static void sync_time_timer_cb(lv_timer_t *timer) {
     }
   }
 
-  // æ£€æŸ¥è“ç‰™çŠ¶æ€å˜åŒ–å¹¶æ›´æ–° UI
+  // ¼ì²éÀ¶ÑÀ×´Ì¬±ä»¯²¢¸üĞÂ UI
   if (ble_status_changed) {
     ble_status_changed = false;
     if (guider_ui.screen_ble) {
@@ -231,17 +231,17 @@ static void sync_time_timer_cb(lv_timer_t *timer) {
     }
   }
 
-  // æ£€æŸ¥ç©ºè°ƒçŠ¶æ€å˜åŒ–å¹¶æ›´æ–° UIï¼ˆåœ¨ LVGL ä»»åŠ¡ä¸Šä¸‹æ–‡ä¸­å®‰å…¨å¤„ç†ï¼‰
+  // ¼ì²é¿Õµ÷×´Ì¬±ä»¯²¢¸üĞÂ UI£¨ÔÚ LVGL ÈÎÎñÉÏÏÂÎÄÖĞ°²È«´¦Àí£©
   if (ac_status_changed) {
     ac_status_changed = false;
-    // æ›´æ–°ç©ºè°ƒæ¸©åº¦æ˜¾ç¤º
+    // ¸üĞÂ¿Õµ÷ÎÂ¶ÈÏÔÊ¾
     if (guider_ui.screen_temperature_display) {
       lv_label_set_text_fmt(guider_ui.screen_temperature_display, "%d",
                             ac_temperature);
     }
   }
 
-  // æ£€æŸ¥çª—å¸˜çŠ¶æ€å˜åŒ–å¹¶æ›´æ–° UI
+  // ¼ì²é´°Á±×´Ì¬±ä»¯²¢¸üĞÂ UI
   if (curtain_status_changed) {
     curtain_status_changed = false;
     if (guider_ui.screen_curtain_curtail) {
@@ -250,13 +250,13 @@ static void sync_time_timer_cb(lv_timer_t *timer) {
     }
   }
 
-  // æ£€æŸ¥æ˜¯å¦æœ‰å¾…æ˜¾ç¤ºçš„æç¤ºä¿¡æ¯
+  // ¼ì²éÊÇ·ñÓĞ´ıÏÔÊ¾µÄÌáÊ¾ĞÅÏ¢
   if (hint_pending) {
     hint_pending = false;
     ac_show_hint(pending_hint);
   }
 
-  // æ£€æŸ¥å¤©æ°”æ•°æ®æ˜¯å¦æœ‰æ›´æ–°ï¼Œåœ¨ LVGL ä»»åŠ¡ä¸Šä¸‹æ–‡ä¸­å®‰å…¨æ›´æ–° UI
+  // ¼ì²éÌìÆøÊı¾İÊÇ·ñÓĞ¸üĞÂ£¬ÔÚ LVGL ÈÎÎñÉÏÏÂÎÄÖĞ°²È«¸üĞÂ UI
   if (network_is_weather_updated()) {
     ui_update_weather(network_get_weather_temp(),
                       network_get_weather_humidity(),
@@ -266,12 +266,12 @@ static void sync_time_timer_cb(lv_timer_t *timer) {
 }
 
 /* =======================================================
- * 2. ä¾›å¤–éƒ¨è°ƒç”¨çš„ APIï¼šæ›´æ–°å¤©æ°”æ•°æ®ä¸å›¾æ ‡
+ * 2. ¹©Íâ²¿µ÷ÓÃµÄ API£º¸üĞÂÌìÆøÊı¾İÓëÍ¼±ê
  * ======================================================= */
 void ui_update_weather(int temp, int humidity, const char *weather_desc,
                        const char *city, int weather_code) {
   if (guider_ui.screen_Temperature_txt) {
-    lv_label_set_text_fmt(guider_ui.screen_Temperature_txt, "%dÂ°C", temp);
+    lv_label_set_text_fmt(guider_ui.screen_Temperature_txt, "%d¡ãC", temp);
   }
   if (guider_ui.screen_Humidity_txt) {
     lv_label_set_text_fmt(guider_ui.screen_Humidity_txt, "%d%%", humidity);
@@ -280,49 +280,49 @@ void ui_update_weather(int temp, int humidity, const char *weather_desc,
     lv_label_set_text(guider_ui.screen_weatherdesc, weather_desc);
   }
   if (guider_ui.screen_weathertxt) {
-    lv_label_set_text_fmt(guider_ui.screen_weathertxt, "%dÂ°C", temp);
+    lv_label_set_text_fmt(guider_ui.screen_weathertxt, "%d¡ãC", temp);
   }
   if (guider_ui.screen_city) {
     lv_label_set_text(guider_ui.screen_city, city);
   }
 
-  // æ ¹æ®å¤©æ°”codeåŠ¨æ€åˆ‡æ¢å›¾æ ‡
+  // ¸ù¾İÌìÆøcode¶¯Ì¬ÇĞ»»Í¼±ê
   if (guider_ui.screen_weather) {
     const lv_img_dsc_t *weather_img = get_weather_image_by_code(weather_code);
 
     if (weather_img) {
       lv_image_set_src(guider_ui.screen_weather, weather_img);
     } else {
-      // å¦‚æœcodeä¸åŒ¹é…ï¼Œæ ¹æ®æ–‡å­—æè¿°åˆ¤æ–­
-      if (strstr(weather_desc, "æ™´")) {
+      // Èç¹ûcode²»Æ¥Åä£¬¸ù¾İÎÄ×ÖÃèÊöÅĞ¶Ï
+      if (strstr(weather_desc, "Çç")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_sunny_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "å¤šäº‘")) {
+      } else if (strstr(weather_desc, "¶àÔÆ")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_cloudy_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "é˜´")) {
+      } else if (strstr(weather_desc, "Òõ")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_overcast_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "å°é›¨") || strstr(weather_desc, "é˜µé›¨")) {
+      } else if (strstr(weather_desc, "Ğ¡Óê") || strstr(weather_desc, "ÕóÓê")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_light_rain_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "é›¨")) {
+      } else if (strstr(weather_desc, "Óê")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_rain_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "é›ª")) {
+      } else if (strstr(weather_desc, "Ñ©")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_snow_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "é›¾")) {
+      } else if (strstr(weather_desc, "Îí")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_foggy_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "éœ¾")) {
+      } else if (strstr(weather_desc, "ö²")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_haze_RGB565A8_118x105);
-      } else if (strstr(weather_desc, "æ²™")) {
+      } else if (strstr(weather_desc, "É³")) {
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_sandstorm_RGB565A8_118x105);
       } else {
-        // é»˜è®¤æ˜¾ç¤ºæ™´å¤©
+        // Ä¬ÈÏÏÔÊ¾ÇçÌì
         lv_image_set_src(guider_ui.screen_weather,
                          &_weather_sunny_RGB565A8_118x105);
       }
@@ -331,7 +331,7 @@ void ui_update_weather(int temp, int humidity, const char *weather_desc,
 }
 
 /* =======================================================
- * 3. ä¾›å¤–éƒ¨è°ƒç”¨çš„ APIï¼šæ›´æ–° WiFi çŠ¶æ€
+ * 3. ¹©Íâ²¿µ÷ÓÃµÄ API£º¸üĞÂ WiFi ×´Ì¬
  * ======================================================= */
 void ui_update_wifi_status(bool is_connected, const char *ip) {
   wifi_connected = is_connected;
@@ -343,7 +343,7 @@ void ui_update_wifi_status(bool is_connected, const char *ip) {
 }
 
 /* =======================================================
- * 4. ä¾›å¤–éƒ¨è°ƒç”¨çš„ APIï¼šæ›´æ–° è“ç‰™ çŠ¶æ€
+ * 4. ¹©Íâ²¿µ÷ÓÃµÄ API£º¸üĞÂ À¶ÑÀ ×´Ì¬
  * ======================================================= */
 void ui_update_ble_status(bool is_connected, const char *mac) {
   ble_connected = is_connected;
@@ -355,7 +355,7 @@ void ui_update_ble_status(bool is_connected, const char *mac) {
 }
 
 /* =======================================================
- * ç©ºè°ƒé¥æ§å¼¹çª—ç›¸å…³
+ * ¿Õµ÷Ò£¿Øµ¯´°Ïà¹Ø
  * ======================================================= */
 static lv_obj_t *ac_popup = NULL;
 static lv_obj_t *ac_temp_label = NULL;
@@ -364,44 +364,44 @@ static lv_obj_t *ac_speed_label = NULL;
 static lv_obj_t *ac_power_btn = NULL;
 static lv_obj_t *ac_power_label = NULL;
 
-// ç¬¬äºŒé¡µç©ºè°ƒæ§åˆ¶æç¤ºæ ‡ç­¾
+// µÚ¶şÒ³¿Õµ÷¿ØÖÆÌáÊ¾±êÇ©
 static lv_obj_t *ac_hint_label = NULL;
 
-static const char *ac_mode_names[] = {"åˆ¶å†·", "åˆ¶çƒ­", "é€é£", "é™¤æ¹¿"};
-static const char *ac_speed_names[] = {"ä½é£", "ä¸­é£", "é«˜é£", "è‡ªåŠ¨"};
+static const char *ac_mode_names[] = {"ÖÆÀä", "ÖÆÈÈ", "ËÍ·ç", "³ıÊª"};
+static const char *ac_speed_names[] = {"µÍ·ç", "ÖĞ·ç", "¸ß·ç", "×Ô¶¯"};
 
 /* =======================================================
- * ç¯å…‰æ§åˆ¶ç›¸å…³
+ * µÆ¹â¿ØÖÆÏà¹Ø
  * ======================================================= */
-static const char *light_mode_names[] = {"æ­£å¸¸", "æŸ”å’Œ", "æ˜äº®"};
+static const char *light_mode_names[] = {"Õı³£", "ÈáºÍ", "Ã÷ÁÁ"};
 
 /* =======================================================
- * çª—å¸˜æ§åˆ¶ç›¸å…³
+ * ´°Á±¿ØÖÆÏà¹Ø
  * ======================================================= */
 
 /* =======================================================
- * é£æ‰‡æ§åˆ¶ç›¸å…³
+ * ·çÉÈ¿ØÖÆÏà¹Ø
  * ======================================================= */
-static const char *fan_speed_names[] = {"ä½é£", "ä¸­é£", "é«˜é£"};
-static const char *fan_mode_names[] = {"æ­£å¸¸", "ç¡çœ ", "è‡ªç„¶é£"};
+static const char *fan_speed_names[] = {"µÍ·ç", "ÖĞ·ç", "¸ß·ç"};
+static const char *fan_mode_names[] = {"Õı³£", "Ë¯Ãß", "×ÔÈ»·ç"};
 
 static void ac_update_display(void) {
   if (ac_temp_label) {
-    lv_label_set_text_fmt(ac_temp_label, "%dÂ°C", ac_temperature);
+    lv_label_set_text_fmt(ac_temp_label, "%d¡ãC", ac_temperature);
   }
-  // åŒæ­¥æ›´æ–°ç¬¬äºŒé¡µä¸»ç•Œé¢çš„æ¸©åº¦æ˜¾ç¤º
+  // Í¬²½¸üĞÂµÚ¶şÒ³Ö÷½çÃæµÄÎÂ¶ÈÏÔÊ¾
   if (guider_ui.screen_temperature_display) {
     lv_label_set_text_fmt(guider_ui.screen_temperature_display, "%d",
                           ac_temperature);
   }
   if (ac_mode_label) {
-    lv_label_set_text_fmt(ac_mode_label, "æ¨¡å¼: %s", ac_mode_names[ac_mode]);
+    lv_label_set_text_fmt(ac_mode_label, "Ä£Ê½: %s", ac_mode_names[ac_mode]);
   }
   if (ac_speed_label) {
-    lv_label_set_text_fmt(ac_speed_label, "é£é€Ÿ: %s", ac_speed_names[ac_speed]);
+    lv_label_set_text_fmt(ac_speed_label, "·çËÙ: %s", ac_speed_names[ac_speed]);
   }
   if (ac_power_label) {
-    lv_label_set_text(ac_power_label, ac_power ? "å…³é—­" : "å¼€å¯");
+    lv_label_set_text(ac_power_label, ac_power ? "¹Ø±Õ" : "¿ªÆô");
   }
   if (ac_power_btn) {
     lv_obj_set_style_bg_color(ac_power_btn,
@@ -417,26 +417,26 @@ static void ac_btn_event_cb(lv_event_t *e) {
   int id = (int)(intptr_t)lv_event_get_user_data(e);
 
   switch (id) {
-  case 0: // æ¸©åº¦+
+  case 0: // ÎÂ¶È+
     if (ac_power && ac_temperature < 30)
       ac_temperature++;
     break;
-  case 1: // æ¸©åº¦-
+  case 1: // ÎÂ¶È-
     if (ac_power && ac_temperature > 16)
       ac_temperature--;
     break;
-  case 2: // æ¨¡å¼åˆ‡æ¢
+  case 2: // Ä£Ê½ÇĞ»»
     if (ac_power)
       ac_mode = (ac_mode + 1) % 4;
     break;
-  case 3: // é£é€Ÿåˆ‡æ¢
+  case 3: // ·çËÙÇĞ»»
     if (ac_power)
       ac_speed = (ac_speed + 1) % 4;
     break;
-  case 4: // å¼€å…³
+  case 4: // ¿ª¹Ø
     ac_power = !ac_power;
     break;
-  case 5: // å…³é—­å¼¹çª—
+  case 5: // ¹Ø±Õµ¯´°
     if (ac_popup) {
       lv_obj_delete(ac_popup);
       ac_popup = NULL;
@@ -451,7 +451,7 @@ static void ac_popup_create(void) {
   if (ac_popup)
     return;
 
-  // åˆ›å»ºåŠé€æ˜é®ç½©å±‚
+  // ´´½¨°ëÍ¸Ã÷ÕÚÕÖ²ã
   ac_popup = lv_obj_create(lv_screen_active());
   lv_obj_set_size(ac_popup, 320, 480);
   lv_obj_set_pos(ac_popup, 0, 0);
@@ -462,7 +462,7 @@ static void ac_popup_create(void) {
   lv_obj_set_style_border_width(ac_popup, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_radius(ac_popup, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // åˆ›å»ºç™½è‰²å¼¹çª—é¢æ¿
+  // ´´½¨°×É«µ¯´°Ãæ°å
   lv_obj_t *panel = lv_obj_create(ac_popup);
   lv_obj_set_size(panel, 290, 420);
   lv_obj_center(panel);
@@ -472,36 +472,36 @@ static void ac_popup_create(void) {
   lv_obj_set_style_radius(panel, 15, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_pad_all(panel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // æ ‡é¢˜
+  // ±êÌâ
   lv_obj_t *title = lv_label_create(panel);
-  lv_label_set_text(title, "ç©ºè°ƒé¥æ§");
+  lv_label_set_text(title, "¿Õµ÷Ò£¿Ø");
   lv_obj_set_style_text_font(title, &lv_font_GongFanLiZhongYuan_25,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(title, lv_color_hex(0x333333),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
-  // å¾®è°ƒæ ‡é¢˜å‚ç›´ä½ç½®
+  // Î¢µ÷±êÌâ´¹Ö±Î»ÖÃ
   lv_obj_align(title, LV_ALIGN_TOP_MID, 0, 15);
 
-  // æ¸©åº¦æ˜¾ç¤ºï¼ˆå¤§å­—ä½“ï¼‰
+  // ÎÂ¶ÈÏÔÊ¾£¨´ó×ÖÌå£©
   ac_temp_label = lv_label_create(panel);
-  lv_label_set_text_fmt(ac_temp_label, "%dÂ°C", ac_temperature);
+  lv_label_set_text_fmt(ac_temp_label, "%d¡ãC", ac_temperature);
   lv_obj_set_style_text_font(ac_temp_label, &lv_font_montserratMedium_100,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(ac_temp_label, lv_color_hex(0x2195f6),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
-  // æ‹‰å¤§æ ‡é¢˜ä¸æ¸©åº¦é—´è·
+  // À­´ó±êÌâÓëÎÂ¶È¼ä¾à
   lv_obj_align(ac_temp_label, LV_ALIGN_TOP_MID, 0, 55);
 
-  // ========== æ¸©åº¦è°ƒèŠ‚åŒº ==========
+  // ========== ÎÂ¶Èµ÷½ÚÇø ==========
   lv_obj_t *temp_cont = lv_obj_create(panel);
   lv_obj_set_size(temp_cont, 240, 50);
-  // ä¸‹ç§»è°ƒèŠ‚åŒºï¼Œç•™ç™½æ›´èˆ’æœ
+  // ÏÂÒÆµ÷½ÚÇø£¬Áô°×¸üÊæ·ş
   lv_obj_align(temp_cont, LV_ALIGN_TOP_MID, 0, 160);
   lv_obj_set_style_bg_opa(temp_cont, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_width(temp_cont, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_pad_all(temp_cont, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // æ¸©åº¦å‡æŒ‰é’®
+  // ÎÂ¶È¼õ°´Å¥
   lv_obj_t *btn_minus = lv_button_create(temp_cont);
   lv_obj_set_size(btn_minus, 70, 44);
   lv_obj_align(btn_minus, LV_ALIGN_LEFT_MID, 0, 0);
@@ -518,7 +518,7 @@ static void ac_popup_create(void) {
                               LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_center(lbl_minus);
 
-  // æ¸©åº¦åŠ æŒ‰é’®
+  // ÎÂ¶È¼Ó°´Å¥
   lv_obj_t *btn_plus = lv_button_create(temp_cont);
   lv_obj_set_size(btn_plus, 70, 44);
   lv_obj_align(btn_plus, LV_ALIGN_RIGHT_MID, 0, 0);
@@ -535,18 +535,18 @@ static void ac_popup_create(void) {
                               LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_center(lbl_plus);
 
-  // ========== æ¨¡å¼åŒºï¼ˆå·¦ä¾§ï¼‰ ==========
-  // æ¨¡å¼æ˜¾ç¤ºæ ‡ç­¾
+  // ========== Ä£Ê½Çø£¨×ó²à£© ==========
+  // Ä£Ê½ÏÔÊ¾±êÇ©
   ac_mode_label = lv_label_create(panel);
-  lv_label_set_text_fmt(ac_mode_label, "æ¨¡å¼: %s", ac_mode_names[ac_mode]);
+  lv_label_set_text_fmt(ac_mode_label, "Ä£Ê½: %s", ac_mode_names[ac_mode]);
   lv_obj_set_style_text_font(ac_mode_label, &lv_font_GongFanLiZhongYuan_25,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(ac_mode_label, lv_color_hex(0x555555),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
-  // æ•´ä½“ä¸‹ç§»ï¼Œå’Œæ¸©åº¦åŒºæ‹‰å¼€è·ç¦»
+  // ÕûÌåÏÂÒÆ£¬ºÍÎÂ¶ÈÇøÀ­¿ª¾àÀë
   lv_obj_align(ac_mode_label, LV_ALIGN_TOP_LEFT, 15, 220);
 
-  // æ¨¡å¼åˆ‡æ¢æŒ‰é’®
+  // Ä£Ê½ÇĞ»»°´Å¥
   lv_obj_t *btn_mode = lv_button_create(panel);
   lv_obj_set_size(btn_mode, 110, 44);
   lv_obj_align(btn_mode, LV_ALIGN_TOP_LEFT, 10, 253);
@@ -556,24 +556,24 @@ static void ac_popup_create(void) {
   lv_obj_add_event_cb(btn_mode, ac_btn_event_cb, LV_EVENT_CLICKED,
                       (void *)(intptr_t)2);
   lv_obj_t *lbl_mode = lv_label_create(btn_mode);
-  lv_label_set_text(lbl_mode, "åˆ‡æ¢æ¨¡å¼");
+  lv_label_set_text(lbl_mode, "ÇĞ»»Ä£Ê½");
   lv_obj_set_style_text_font(lbl_mode, &lv_font_GongFanLiZhongYuan_14,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(lbl_mode, lv_color_hex(0xffffff),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_center(lbl_mode);
 
-  // ========== é£é€ŸåŒºï¼ˆå³ä¾§ï¼‰ ==========
-  // é£é€Ÿæ˜¾ç¤ºæ ‡ç­¾ï¼ˆå’Œå·¦ä¾§æ¨¡å¼ä¸¥æ ¼æ°´å¹³å¯¹é½ï¼‰
+  // ========== ·çËÙÇø£¨ÓÒ²à£© ==========
+  // ·çËÙÏÔÊ¾±êÇ©£¨ºÍ×ó²àÄ£Ê½ÑÏ¸ñË®Æ½¶ÔÆë£©
   ac_speed_label = lv_label_create(panel);
-  lv_label_set_text_fmt(ac_speed_label, "é£é€Ÿ: %s", ac_speed_names[ac_speed]);
+  lv_label_set_text_fmt(ac_speed_label, "·çËÙ: %s", ac_speed_names[ac_speed]);
   lv_obj_set_style_text_font(ac_speed_label, &lv_font_GongFanLiZhongYuan_25,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(ac_speed_label, lv_color_hex(0x555555),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_align(ac_speed_label, LV_ALIGN_TOP_RIGHT, -15, 220);
 
-  // é£é€Ÿåˆ‡æ¢æŒ‰é’®ï¼ˆå’Œå·¦ä¾§æ¨¡å¼æŒ‰é’®ä¸¥æ ¼æ°´å¹³å¯¹é½ï¼‰
+  // ·çËÙÇĞ»»°´Å¥£¨ºÍ×ó²àÄ£Ê½°´Å¥ÑÏ¸ñË®Æ½¶ÔÆë£©
   lv_obj_t *btn_speed = lv_button_create(panel);
   lv_obj_set_size(btn_speed, 110, 44);
   lv_obj_align(btn_speed, LV_ALIGN_TOP_RIGHT, -10, 253);
@@ -583,15 +583,15 @@ static void ac_popup_create(void) {
   lv_obj_add_event_cb(btn_speed, ac_btn_event_cb, LV_EVENT_CLICKED,
                       (void *)(intptr_t)3);
   lv_obj_t *lbl_speed = lv_label_create(btn_speed);
-  lv_label_set_text(lbl_speed, "åˆ‡æ¢é£é€Ÿ");
+  lv_label_set_text(lbl_speed, "ÇĞ»»·çËÙ");
   lv_obj_set_style_text_font(lbl_speed, &lv_font_GongFanLiZhongYuan_14,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(lbl_speed, lv_color_hex(0xffffff),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_center(lbl_speed);
 
-  // ========== åº•éƒ¨æŒ‰é’®åŒº ==========
-  // å¼€å…³æŒ‰é’® ä¸‹ç§»ï¼Œåº•éƒ¨ç•™ç™½å‡åŒ€
+  // ========== µ×²¿°´Å¥Çø ==========
+  // ¿ª¹Ø°´Å¥ ÏÂÒÆ£¬µ×²¿Áô°×¾ùÔÈ
   ac_power_btn = lv_button_create(panel);
   lv_obj_set_size(ac_power_btn, 120, 45);
   lv_obj_align(ac_power_btn, LV_ALIGN_TOP_LEFT, 10, 310);
@@ -602,14 +602,14 @@ static void ac_popup_create(void) {
   lv_obj_add_event_cb(ac_power_btn, ac_btn_event_cb, LV_EVENT_CLICKED,
                       (void *)(intptr_t)4);
   ac_power_label = lv_label_create(ac_power_btn);
-  lv_label_set_text(ac_power_label, ac_power ? "å…³é—­" : "å¼€å¯");
+  lv_label_set_text(ac_power_label, ac_power ? "¹Ø±Õ" : "¿ªÆô");
   lv_obj_set_style_text_font(ac_power_label, &lv_font_GongFanLiZhongYuan_14,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(ac_power_label, lv_color_hex(0xffffff),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_center(ac_power_label);
 
-  // å…³é—­å¼¹çª—æŒ‰é’® ä¸å·¦ä¾§å¼€å…³æ°´å¹³å¯¹é½
+  // ¹Ø±Õµ¯´°°´Å¥ Óë×ó²à¿ª¹ØË®Æ½¶ÔÆë
   lv_obj_t *btn_close = lv_button_create(panel);
   lv_obj_set_size(btn_close, 120, 45);
   lv_obj_align(btn_close, LV_ALIGN_TOP_RIGHT, -10, 310);
@@ -619,14 +619,14 @@ static void ac_popup_create(void) {
   lv_obj_add_event_cb(btn_close, ac_btn_event_cb, LV_EVENT_CLICKED,
                       (void *)(intptr_t)5);
   lv_obj_t *lbl_close = lv_label_create(btn_close);
-  lv_label_set_text(lbl_close, "è¿”å›");
+  lv_label_set_text(lbl_close, "·µ»Ø");
   lv_obj_set_style_text_font(lbl_close, &lv_font_GongFanLiZhongYuan_14,
                              LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_color(lbl_close, lv_color_hex(0xffffff),
                               LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_center(lbl_close);
 
-  // åˆå§‹åŒ–æ˜¾ç¤ºå½“å‰çŠ¶æ€
+  // ³õÊ¼»¯ÏÔÊ¾µ±Ç°×´Ì¬
   ac_update_display();
 }
 
@@ -684,83 +684,83 @@ static void ac_page_btn_event_cb(lv_event_t *e) {
   static char hint_buf[32];
 
   switch (id) {
-  case 0: // æ¸©åº¦+
+  case 0: // ÎÂ¶È+
     if (ac_power && ac_temperature < 30) {
       ac_temperature++;
       ac_update_display();
       mqtt_report_ac_status();
     }
     break;
-  case 1: // æ¸©åº¦-
+  case 1: // ÎÂ¶È-
     if (ac_power && ac_temperature > 16) {
       ac_temperature--;
       ac_update_display();
       mqtt_report_ac_status();
     }
     break;
-  case 2: // ç©ºè°ƒå¼€å…³
+  case 2: // ¿Õµ÷¿ª¹Ø
     ac_power = !ac_power;
     ac_update_display();
     if (ac_power) {
-      ac_show_hint("ç©ºè°ƒå·²æ‰“å¼€");
+      ac_show_hint("¿Õµ÷ÒÑ´ò¿ª");
     } else {
-      ac_show_hint("ç©ºè°ƒå·²å…³é—­");
+      ac_show_hint("¿Õµ÷ÒÑ¹Ø±Õ");
     }
     mqtt_report_ac_status();
     break;
-  case 3: // é£é€Ÿåˆ‡æ¢
+  case 3: // ·çËÙÇĞ»»
     if (ac_power) {
       ac_speed = (ac_speed + 1) % 4;
-      lv_snprintf(hint_buf, sizeof(hint_buf), "é£é€Ÿ: %s",
+      lv_snprintf(hint_buf, sizeof(hint_buf), "·çËÙ: %s",
                   ac_speed_names[ac_speed]);
       ac_show_hint(hint_buf);
       mqtt_report_ac_status();
     } else {
-      ac_show_hint("è¯·å…ˆæ‰“å¼€ç©ºè°ƒ");
+      ac_show_hint("ÇëÏÈ´ò¿ª¿Õµ÷");
     }
     break;
   }
 }
 
 /* =======================================================
- * ç¯å…‰æ§åˆ¶äº‹ä»¶å¤„ç†
+ * µÆ¹â¿ØÖÆÊÂ¼ş´¦Àí
  * ======================================================= */
 static void light_btn_event_cb(lv_event_t *e) {
   int id = (int)(intptr_t)lv_event_get_user_data(e);
   static char hint_buf[32];
 
   switch (id) {
-  case 0: // å¨æˆ¿ç¯
+  case 0: // ³ø·¿µÆ
     light_kitchen = !light_kitchen;
-    lv_snprintf(hint_buf, sizeof(hint_buf), "å¨æˆ¿ç¯: %s",
-                light_kitchen ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+    lv_snprintf(hint_buf, sizeof(hint_buf), "³ø·¿µÆ: %s",
+                light_kitchen ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
     ac_show_hint(hint_buf);
     mqtt_report_light_status();
     break;
-  case 1: // å®¢å…ç¯
+  case 1: // ¿ÍÌüµÆ
     light_livingroom = !light_livingroom;
-    lv_snprintf(hint_buf, sizeof(hint_buf), "å®¢å…ç¯: %s",
-                light_livingroom ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+    lv_snprintf(hint_buf, sizeof(hint_buf), "¿ÍÌüµÆ: %s",
+                light_livingroom ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
     ac_show_hint(hint_buf);
     mqtt_report_light_status();
     break;
-  case 2: // ä¹¦æˆ¿ç¯
+  case 2: // Êé·¿µÆ
     light_study = !light_study;
-    lv_snprintf(hint_buf, sizeof(hint_buf), "ä¹¦æˆ¿ç¯: %s",
-                light_study ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+    lv_snprintf(hint_buf, sizeof(hint_buf), "Êé·¿µÆ: %s",
+                light_study ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
     ac_show_hint(hint_buf);
     mqtt_report_light_status();
     break;
-  case 3: // å•æ‰€ç¯
+  case 3: // ²ŞËùµÆ
     light_toilet = !light_toilet;
-    lv_snprintf(hint_buf, sizeof(hint_buf), "å•æ‰€ç¯: %s",
-                light_toilet ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+    lv_snprintf(hint_buf, sizeof(hint_buf), "²ŞËùµÆ: %s",
+                light_toilet ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
     ac_show_hint(hint_buf);
     mqtt_report_light_status();
     break;
-  case 4: // ç¯å…‰æ¨¡å¼
+  case 4: // µÆ¹âÄ£Ê½
     light_mode = (light_mode + 1) % 3;
-    lv_snprintf(hint_buf, sizeof(hint_buf), "ç¯å…‰æ¨¡å¼: %s",
+    lv_snprintf(hint_buf, sizeof(hint_buf), "µÆ¹âÄ£Ê½: %s",
                 light_mode_names[light_mode]);
     ac_show_hint(hint_buf);
     mqtt_report_light_status();
@@ -769,52 +769,52 @@ static void light_btn_event_cb(lv_event_t *e) {
 }
 
 /* =======================================================
- * çª—å¸˜æ§åˆ¶äº‹ä»¶å¤„ç†
+ * ´°Á±¿ØÖÆÊÂ¼ş´¦Àí
  * ======================================================= */
 static void curtain_event_cb(lv_event_t *e) {
   (void)e;
   curtain_position = lv_slider_get_value(guider_ui.screen_curtain_curtail);
   static char hint_buf[32];
-  lv_snprintf(hint_buf, sizeof(hint_buf), "çª—å¸˜: %d%%", curtain_position);
+  lv_snprintf(hint_buf, sizeof(hint_buf), "´°Á±: %d%%", curtain_position);
   ac_show_hint(hint_buf);
   mqtt_report_curtain_status();
 }
 
 /* =======================================================
- * é£æ‰‡æ§åˆ¶äº‹ä»¶å¤„ç†
+ * ·çÉÈ¿ØÖÆÊÂ¼ş´¦Àí
  * ======================================================= */
 static void fan_btn_event_cb(lv_event_t *e) {
   int id = (int)(intptr_t)lv_event_get_user_data(e);
   static char hint_buf[32];
 
   switch (id) {
-  case 0: // é£æ‰‡å¼€å…³
+  case 0: // ·çÉÈ¿ª¹Ø
     fan_power = !fan_power;
-    lv_snprintf(hint_buf, sizeof(hint_buf), "é£æ‰‡: %s",
-                fan_power ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+    lv_snprintf(hint_buf, sizeof(hint_buf), "·çÉÈ: %s",
+                fan_power ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
     ac_show_hint(hint_buf);
     mqtt_report_fan_status();
     break;
-  case 1: // é£æ‰‡é£é€Ÿ
+  case 1: // ·çÉÈ·çËÙ
     if (fan_power) {
       fan_speed = (fan_speed + 1) % 3;
-      lv_snprintf(hint_buf, sizeof(hint_buf), "é£é€Ÿ: %s",
+      lv_snprintf(hint_buf, sizeof(hint_buf), "·çËÙ: %s",
                   fan_speed_names[fan_speed]);
       ac_show_hint(hint_buf);
       mqtt_report_fan_status();
     } else {
-      ac_show_hint("è¯·å…ˆæ‰“å¼€é£æ‰‡");
+      ac_show_hint("ÇëÏÈ´ò¿ª·çÉÈ");
     }
     break;
-  case 2: // é£æ‰‡æ¨¡å¼
+  case 2: // ·çÉÈÄ£Ê½
     if (fan_power) {
       fan_mode = (fan_mode + 1) % 3;
-      lv_snprintf(hint_buf, sizeof(hint_buf), "æ¨¡å¼: %s",
+      lv_snprintf(hint_buf, sizeof(hint_buf), "Ä£Ê½: %s",
                   fan_mode_names[fan_mode]);
       ac_show_hint(hint_buf);
       mqtt_report_fan_status();
     } else {
-      ac_show_hint("è¯·å…ˆæ‰“å¼€é£æ‰‡");
+      ac_show_hint("ÇëÏÈ´ò¿ª·çÉÈ");
     }
     break;
   }
@@ -826,24 +826,24 @@ static void ac_detail_btn_event_cb(lv_event_t *e) {
 }
 
 /* =======================================================
- * åˆå§‹åŒ–å‡½æ•° (å·²åœ¨ main.c ä¸­è¢« setup_ui ä¹‹åè°ƒç”¨)
+ * ³õÊ¼»¯º¯Êı (ÒÑÔÚ main.c ÖĞ±» setup_ui Ö®ºóµ÷ÓÃ)
  * ======================================================= */
 void custom_init(lv_ui *ui) {
-  // åˆ›å»ºä¸€ä¸ª LVGL å®šæ—¶å™¨ï¼Œæ¯ 1000 æ¯«ç§’åŒæ­¥ä¸€æ¬¡çœŸå®æ—¶é—´
+  // ´´½¨Ò»¸ö LVGL ¶¨Ê±Æ÷£¬Ã¿ 1000 ºÁÃëÍ¬²½Ò»´ÎÕæÊµÊ±¼ä
   lv_timer_create(sync_time_timer_cb, 1000, NULL);
 
-  // ä¸ºç©ºè°ƒè¯¦æƒ…æŒ‰é’®æ·»åŠ ç‚¹å‡»äº‹ä»¶
+  // Îª¿Õµ÷ÏêÇé°´Å¥Ìí¼Óµã»÷ÊÂ¼ş
   if (ui->screen_air_detail) {
     lv_obj_add_event_cb(ui->screen_air_detail, ac_detail_btn_event_cb,
                         LV_EVENT_CLICKED, NULL);
   }
 
-  // åˆå§‹åŒ–ç¬¬äºŒé¡µç©ºè°ƒæ¸©åº¦æ˜¾ç¤º
+  // ³õÊ¼»¯µÚ¶şÒ³¿Õµ÷ÎÂ¶ÈÏÔÊ¾
   if (ui->screen_temperature_display) {
     lv_label_set_text_fmt(ui->screen_temperature_display, "%d", ac_temperature);
   }
 
-  // ä¸ºç¬¬äºŒé¡µç©ºè°ƒæ§åˆ¶æŒ‰é”®æ·»åŠ äº‹ä»¶å›è°ƒ
+  // ÎªµÚ¶şÒ³¿Õµ÷¿ØÖÆ°´¼üÌí¼ÓÊÂ¼ş»Øµ÷
   if (ui->screen_Temperature_add) {
     lv_obj_add_event_cb(ui->screen_Temperature_add, ac_page_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)0);
@@ -862,109 +862,109 @@ void custom_init(lv_ui *ui) {
     lv_obj_add_event_cb(ui->screen_air_switch, ac_page_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)2);
     if (ui->screen_air_switch_label) {
-      lv_label_set_text(ui->screen_air_switch_label, "å¼€å…³");
+      lv_label_set_text(ui->screen_air_switch_label, "¿ª¹Ø");
     }
   }
   if (ui->screen_air_speed) {
     lv_obj_add_event_cb(ui->screen_air_speed, ac_page_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)3);
     if (ui->screen_air_speed_label) {
-      lv_label_set_text(ui->screen_air_speed_label, "é£é€Ÿ");
+      lv_label_set_text(ui->screen_air_speed_label, "·çËÙ");
     }
   }
 
-  // ========== ç¯å…‰æ§åˆ¶äº‹ä»¶ç»‘å®š ==========
+  // ========== µÆ¹â¿ØÖÆÊÂ¼ş°ó¶¨ ==========
   if (ui->screen_kitchen) {
     lv_obj_add_event_cb(ui->screen_kitchen, light_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)0);
     if (ui->screen_kitchen_label) {
-      lv_label_set_text(ui->screen_kitchen_label, "å¨æˆ¿");
+      lv_label_set_text(ui->screen_kitchen_label, "³ø·¿");
     }
   }
   if (ui->screen_livingroom) {
     lv_obj_add_event_cb(ui->screen_livingroom, light_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)1);
     if (ui->screen_livingroom_label) {
-      lv_label_set_text(ui->screen_livingroom_label, "å®¢å…");
+      lv_label_set_text(ui->screen_livingroom_label, "¿ÍÌü");
     }
   }
   if (ui->screen_study) {
     lv_obj_add_event_cb(ui->screen_study, light_btn_event_cb, LV_EVENT_CLICKED,
                         (void *)(intptr_t)2);
     if (ui->screen_study_label) {
-      lv_label_set_text(ui->screen_study_label, "ä¹¦æˆ¿");
+      lv_label_set_text(ui->screen_study_label, "Êé·¿");
     }
   }
   if (ui->screen_bashroom) {
     lv_obj_add_event_cb(ui->screen_bashroom, light_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)3);
     if (ui->screen_bashroom_label) {
-      lv_label_set_text(ui->screen_bashroom_label, "å•æ‰€");
+      lv_label_set_text(ui->screen_bashroom_label, "²ŞËù");
     }
   }
   if (ui->screen_light_mode) {
     lv_obj_add_event_cb(ui->screen_light_mode, light_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)4);
     if (ui->screen_light_mode_label) {
-      lv_label_set_text(ui->screen_light_mode_label, "æ¨¡å¼");
+      lv_label_set_text(ui->screen_light_mode_label, "Ä£Ê½");
     }
   }
 
-  // ========== çª—å¸˜æ§åˆ¶äº‹ä»¶ç»‘å®š ==========
+  // ========== ´°Á±¿ØÖÆÊÂ¼ş°ó¶¨ ==========
   if (ui->screen_curtain_curtail) {
     lv_obj_add_event_cb(ui->screen_curtain_curtail, curtain_event_cb,
                         LV_EVENT_VALUE_CHANGED, NULL);
   }
 
-  // ========== é£æ‰‡æ§åˆ¶äº‹ä»¶ç»‘å®š ==========
+  // ========== ·çÉÈ¿ØÖÆÊÂ¼ş°ó¶¨ ==========
   if (ui->screen_fan_switch) {
     lv_obj_add_event_cb(ui->screen_fan_switch, fan_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)0);
     if (ui->screen_fan_switch_label) {
-      lv_label_set_text(ui->screen_fan_switch_label, "å¼€å…³");
+      lv_label_set_text(ui->screen_fan_switch_label, "¿ª¹Ø");
     }
   }
   if (ui->screen_fan_speed) {
     lv_obj_add_event_cb(ui->screen_fan_speed, fan_btn_event_cb,
                         LV_EVENT_CLICKED, (void *)(intptr_t)1);
     if (ui->screen_fan_speed_label) {
-      lv_label_set_text(ui->screen_fan_speed_label, "é£é€Ÿ");
+      lv_label_set_text(ui->screen_fan_speed_label, "·çËÙ");
     }
   }
   if (ui->screen_fan_mode) {
     lv_obj_add_event_cb(ui->screen_fan_mode, fan_btn_event_cb, LV_EVENT_CLICKED,
                         (void *)(intptr_t)2);
     if (ui->screen_fan_mode_label) {
-      lv_label_set_text(ui->screen_fan_mode_label, "æ¨¡å¼");
+      lv_label_set_text(ui->screen_fan_mode_label, "Ä£Ê½");
     }
   }
 
-  // ä¿å­˜ UI æŒ‡é’ˆï¼Œä¾›åç»­æŒ‰é”®åˆ‡æ¢è¡¨æƒ…æ—¶ä½¿ç”¨
+  // ±£´æ UI Ö¸Õë£¬¹©ºóĞø°´¼üÇĞ»»±íÇéÊ±Ê¹ÓÃ
   guider_ui_p = ui;
 }
 
 /* =======================================================
- * å® ç‰©è¡¨æƒ…åˆ‡æ¢å‡½æ•°
+ * ³èÎï±íÇéÇĞ»»º¯Êı
  * ======================================================= */
 static void switch_pet_emotion(void) {
   if (!guider_ui_p || !guider_ui_p->screen_pet) {
     return;
   }
 
-  // åˆ‡æ¢åˆ°ä¸‹ä¸€ä¸ªè¡¨æƒ…
+  // ÇĞ»»µ½ÏÂÒ»¸ö±íÇé
   pet_emotion_index = (pet_emotion_index + 1) % pet_emotion_count;
 
-  // æ›´æ–° UI
+  // ¸üĞÂ UI
   lv_lock();
   lv_image_set_src(guider_ui_p->screen_pet, pet_emotions[pet_emotion_index]);
   lv_unlock();
 }
 
 /* =======================================================
- * æŒ‰é”®åˆå§‹åŒ–å‡½æ•°
+ * °´¼ü³õÊ¼»¯º¯Êı
  * ======================================================= */
 void pet_key_init(void) {
-  // é…ç½® KEY0 å¼•è„šä¸ºè¾“å…¥ï¼Œä¸Šæ‹‰æ¨¡å¼
+  // ÅäÖÃ KEY0 Òı½ÅÎªÊäÈë£¬ÉÏÀ­Ä£Ê½
   gpio_config_t io_conf = {.pin_bit_mask = (1ULL << KEY0_PIN),
                            .mode = GPIO_MODE_INPUT,
                            .pull_up_en = GPIO_PULLUP_ENABLE,
@@ -974,29 +974,29 @@ void pet_key_init(void) {
 }
 
 /* =======================================================
- * æŒ‰é”®æ£€æµ‹ä»»åŠ¡
+ * °´¼ü¼ì²âÈÎÎñ
  * ======================================================= */
 void pet_key_task(void *pvParameters) {
   static bool key_was_pressed = false;
   static uint32_t debounce_counter = 0;
-  const uint32_t debounce_delay = 20; // 20ms é˜²æŠ–
+  const uint32_t debounce_delay = 20; // 20ms ·À¶¶
 
   while (1) {
-    // è¯»å–æŒ‰é”®çŠ¶æ€ï¼ˆæŒ‰ä¸‹ä¸ºä½ç”µå¹³ï¼‰
+    // ¶ÁÈ¡°´¼ü×´Ì¬£¨°´ÏÂÎªµÍµçÆ½£©
     bool key_pressed = (gpio_get_level(KEY0_PIN) == 0);
 
     if (key_pressed) {
       if (!key_was_pressed) {
-        // æŒ‰é”®åˆšæŒ‰ä¸‹ï¼Œå¼€å§‹è®¡æ•°
+        // °´¼ü¸Õ°´ÏÂ£¬¿ªÊ¼¼ÆÊı
         debounce_counter = 0;
         key_was_pressed = true;
       } else {
-        // æŒ‰é”®æŒç»­æŒ‰ä¸‹
+        // °´¼ü³ÖĞø°´ÏÂ
         debounce_counter++;
         if (debounce_counter >= debounce_delay) {
-          // é˜²æŠ–æ—¶é—´åˆ°ï¼Œè§¦å‘è¡¨æƒ…åˆ‡æ¢
+          // ·À¶¶Ê±¼äµ½£¬´¥·¢±íÇéÇĞ»»
           switch_pet_emotion();
-          // ç­‰å¾…æŒ‰é”®é‡Šæ”¾ï¼Œé¿å…é‡å¤è§¦å‘
+          // µÈ´ı°´¼üÊÍ·Å£¬±ÜÃâÖØ¸´´¥·¢
           while (gpio_get_level(KEY0_PIN) == 0) {
             vTaskDelay(pdMS_TO_TICKS(10));
           }
@@ -1009,19 +1009,19 @@ void pet_key_task(void *pvParameters) {
       debounce_counter = 0;
     }
 
-    vTaskDelay(pdMS_TO_TICKS(10)); // 10ms æ£€æµ‹ä¸€æ¬¡
+    vTaskDelay(pdMS_TO_TICKS(10)); // 10ms ¼ì²âÒ»´Î
   }
 }
 
 /* =======================================================
- * ç©ºè°ƒUIæ›´æ–°å‡½æ•°
+ * ¿Õµ÷UI¸üĞÂº¯Êı
  * ======================================================= */
 void ui_update_ac_power(bool power) {
   ac_power = power;
   ac_status_changed = true;
-  // è®°å½•æç¤ºä¿¡æ¯ï¼Œåœ¨ LVGL ä»»åŠ¡é‡Œæ˜¾ç¤º
-  snprintf(pending_hint, sizeof(pending_hint), "ç©ºè°ƒ: %s",
-           power ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+  // ¼ÇÂ¼ÌáÊ¾ĞÅÏ¢£¬ÔÚ LVGL ÈÎÎñÀïÏÔÊ¾
+  snprintf(pending_hint, sizeof(pending_hint), "¿Õµ÷: %s",
+           power ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
   hint_pending = true;
 }
 
@@ -1036,7 +1036,7 @@ void ui_update_ac_mode(int mode) {
   if (mode >= 0 && mode < 4) {
     ac_mode = mode;
     ac_status_changed = true;
-    snprintf(pending_hint, sizeof(pending_hint), "ç©ºè°ƒæ¨¡å¼: %s",
+    snprintf(pending_hint, sizeof(pending_hint), "¿Õµ÷Ä£Ê½: %s",
              ac_mode_names[mode]);
     hint_pending = true;
   }
@@ -1046,44 +1046,44 @@ void ui_update_ac_speed(int speed) {
   if (speed >= 0 && speed < 4) {
     ac_speed = speed;
     ac_status_changed = true;
-    snprintf(pending_hint, sizeof(pending_hint), "é£é€Ÿ: %s",
+    snprintf(pending_hint, sizeof(pending_hint), "·çËÙ: %s",
              ac_speed_names[speed]);
     hint_pending = true;
   }
 }
 
 /* =======================================================
- * ç¯å…‰UIæ›´æ–°å‡½æ•°
+ * µÆ¹âUI¸üĞÂº¯Êı
  * ======================================================= */
 void ui_update_light_kitchen(bool on) {
   light_kitchen = on;
   light_status_changed = true;
-  snprintf(pending_hint, sizeof(pending_hint), "å¨æˆ¿ç¯: %s",
-           on ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+  snprintf(pending_hint, sizeof(pending_hint), "³ø·¿µÆ: %s",
+           on ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
   hint_pending = true;
 }
 
 void ui_update_light_livingroom(bool on) {
   light_livingroom = on;
   light_status_changed = true;
-  snprintf(pending_hint, sizeof(pending_hint), "å®¢å…ç¯: %s",
-           on ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+  snprintf(pending_hint, sizeof(pending_hint), "¿ÍÌüµÆ: %s",
+           on ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
   hint_pending = true;
 }
 
 void ui_update_light_study(bool on) {
   light_study = on;
   light_status_changed = true;
-  snprintf(pending_hint, sizeof(pending_hint), "ä¹¦æˆ¿ç¯: %s",
-           on ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+  snprintf(pending_hint, sizeof(pending_hint), "Êé·¿µÆ: %s",
+           on ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
   hint_pending = true;
 }
 
 void ui_update_light_toilet(bool on) {
   light_toilet = on;
   light_status_changed = true;
-  snprintf(pending_hint, sizeof(pending_hint), "å•æ‰€ç¯: %s",
-           on ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+  snprintf(pending_hint, sizeof(pending_hint), "²ŞËùµÆ: %s",
+           on ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
   hint_pending = true;
 }
 
@@ -1091,20 +1091,20 @@ void ui_update_light_mode(int mode) {
   if (mode >= 0 && mode < 3) {
     light_mode = mode;
     light_status_changed = true;
-    snprintf(pending_hint, sizeof(pending_hint), "ç¯å…‰æ¨¡å¼: %s",
+    snprintf(pending_hint, sizeof(pending_hint), "µÆ¹âÄ£Ê½: %s",
              light_mode_names[mode]);
     hint_pending = true;
   }
 }
 
 /* =======================================================
- * é£æ‰‡UIæ›´æ–°å‡½æ•°
+ * ·çÉÈUI¸üĞÂº¯Êı
  * ======================================================= */
 void ui_update_fan_power(bool power) {
   fan_power = power;
   fan_status_changed = true;
-  snprintf(pending_hint, sizeof(pending_hint), "é£æ‰‡: %s",
-           power ? "å·²æ‰“å¼€" : "å·²å…³é—­");
+  snprintf(pending_hint, sizeof(pending_hint), "·çÉÈ: %s",
+           power ? "ÒÑ´ò¿ª" : "ÒÑ¹Ø±Õ");
   hint_pending = true;
 }
 
@@ -1112,7 +1112,7 @@ void ui_update_fan_speed(int speed) {
   if (speed >= 0 && speed < 3) {
     fan_speed = speed;
     fan_status_changed = true;
-    snprintf(pending_hint, sizeof(pending_hint), "é£æ‰‡é£é€Ÿ: %s",
+    snprintf(pending_hint, sizeof(pending_hint), "·çÉÈ·çËÙ: %s",
              fan_speed_names[speed]);
     hint_pending = true;
   }
@@ -1122,20 +1122,20 @@ void ui_update_fan_mode(int mode) {
   if (mode >= 0 && mode < 3) {
     fan_mode = mode;
     fan_status_changed = true;
-    snprintf(pending_hint, sizeof(pending_hint), "é£æ‰‡æ¨¡å¼: %s",
+    snprintf(pending_hint, sizeof(pending_hint), "·çÉÈÄ£Ê½: %s",
              fan_mode_names[mode]);
     hint_pending = true;
   }
 }
 
 /* =======================================================
- * çª—å¸˜UIæ›´æ–°å‡½æ•°
+ * ´°Á±UI¸üĞÂº¯Êı
  * ======================================================= */
 void ui_update_curtain_position(int pos) {
   if (pos >= 0 && pos <= 100) {
     curtain_position = pos;
     curtain_status_changed = true;
-    snprintf(pending_hint, sizeof(pending_hint), "çª—å¸˜: %d%%", pos);
+    snprintf(pending_hint, sizeof(pending_hint), "´°Á±: %d%%", pos);
     hint_pending = true;
   }
 }
