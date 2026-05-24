@@ -1,0 +1,1 @@
+GEN_CSRCS += lv_font_GongFanLiZhongYuan_24.c lv_font_montserratMedium_16.c lv_font_GongFanLiZhongYuan_25.c lv_font_montserratMedium_100.c lv_font_GongFanLiZhongYuan_17.c
